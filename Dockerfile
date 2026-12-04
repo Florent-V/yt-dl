@@ -7,7 +7,7 @@
 FROM python:3.12.16-slim-trixie@sha256:5e2bdb1b0d542d5039cffb8181c65930093949194a65c365dfb1b0fe13a4fa5b AS base
 
 # --- 1. Dépendances Python, figées par uv.lock -------------------------------
-FROM ghcr.io/astral-sh/uv:0.13.9@sha256:d3b601f0c7b118bc1753febf7c41cc80981df678445e0254284eecf84db79a7d AS uv
+FROM ghcr.io/astral-sh/uv:0.13.10@sha256:a3ea1357342c1a4bf9a0c53a3deb1b55379aefa037338d8113d5771efa01774f AS uv
 FROM base AS builder
 
 COPY --from=uv /uv /usr/local/bin/uv
@@ -28,9 +28,12 @@ FROM base AS runtime
 # ffmpeg : fusion vidéo/audio, sous-titres, conversion audio
 # zlib1g : CVE-2026-85091 (HIGH) corrigée en 1.3.1-1+deb13u1, absente de l'image
 # de base épinglée. À retirer quand la base l'inclut (le scan Trivy le dira).
+# openssl (CVE-2026-107494, CVE-2026-124709) : corrigées en 3.5.10-1~deb13u1.
+# libzstd1 (CVE-2026-124851) : corrigée en 1.5.7+dfsg-1+deb13u1. Même condition de retrait.
 RUN apt-get update \
  && apt-get install -y --no-install-recommends ffmpeg \
- && apt-get install -y --no-install-recommends --only-upgrade zlib1g \
+ && apt-get install -y --no-install-recommends --only-upgrade \
+      zlib1g openssl libssl3t64 openssl-provider-legacy libzstd1 \
  && rm -rf /var/lib/apt/lists/*
 
 # Même UID que l'utilisateur de l'hôte (make build le passe) : les secrets
