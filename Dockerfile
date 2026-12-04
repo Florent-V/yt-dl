@@ -28,9 +28,12 @@ FROM base AS runtime
 # ffmpeg : fusion vidéo/audio, sous-titres, conversion audio
 # zlib1g : CVE-2026-85091 (HIGH) corrigée en 1.3.1-1+deb13u1, absente de l'image
 # de base épinglée. À retirer quand la base l'inclut (le scan Trivy le dira).
+# openssl (CVE-2026-107494, CVE-2026-124709) : corrigées en 3.5.10-1~deb13u1.
+# libzstd1 (CVE-2026-124851) : corrigée en 1.5.7+dfsg-1+deb13u1. Même condition de retrait.
 RUN apt-get update \
  && apt-get install -y --no-install-recommends ffmpeg \
- && apt-get install -y --no-install-recommends --only-upgrade zlib1g \
+ && apt-get install -y --no-install-recommends --only-upgrade \
+      zlib1g openssl libssl3t64 openssl-provider-legacy libzstd1 \
  && rm -rf /var/lib/apt/lists/*
 
 # Même UID que l'utilisateur de l'hôte (make build le passe) : les secrets
